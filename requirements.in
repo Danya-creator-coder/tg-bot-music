@@ -1,0 +1,5 @@
+aiogram==3.34.0
+pydantic-settings==2.16.4
+fastapi
+uvicorn
+httpx

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Nova Music</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Nova <span>Music</span></h1>
+    <input id="query" type="search" maxlength="100" autocomplete="off"
+           placeholder="🔎 Песня или артист…" aria-label="Поиск песни">
+  </header>
+  <main>
+    <section id="welcome">
+      <div class="disc"></div>
+      <p>Что послушаем?</p>
+      <div id="chips">
+        <button type="button">The Weeknd</button>
+        <button type="button">Billie Eilish</button>
+        <button type="button">Кино</button>
+        <button type="button">Queen</button>
+        <button type="button">Макс Корж</button>
+        <button type="button">Imagine Dragons</button>
+      </div>
+    </section>
+    <p id="status" role="status"></p>
+    <ul id="results"></ul>
+  </main>
+
+  <aside id="player" hidden>
+    <img id="art" alt="Обложка альбома">
+    <div class="now">
+      <div class="info">
+        <div id="title" class="title"></div>
+        <div id="artist" class="artist"></div>
+        <div id="mode"></div>
+      </div>
+      <a id="link" target="_blank" rel="noopener" aria-label="Открыть в Deezer">↗</a>
+    </div>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
+    <div class="times"><span id="elapsed">0:00</span><span id="total">0:00</span></div>
+    <div class="controls">
+      <button id="prev" type="button" aria-label="Предыдущая">⏮</button>
+      <button id="toggle" type="button" aria-label="Пауза или играть">▶</button>
+      <button id="next" type="button" aria-label="Следующая">⏭</button>
+    </div>
+    <div class="sound">
+      <button id="mute" type="button" aria-label="Выключить или включить звук">🔊</button>
+      <input id="volume" type="range" min="0" max="100" value="100" aria-label="Громкость">
+    </div>
+  </aside>
+  <div id="video" aria-hidden="true"><div id="yt"></div></div>
+</body>
+</html>
