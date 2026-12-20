@@ -24,5 +24,4 @@ COPY app ./app
 COPY webapp ./webapp
 ENV PATH="/opt/venv/bin:$PATH"
 USER 10001
-HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 CMD ["python", "-m", "app.bot.health"]
-CMD ["python", "-m", "app.bot.main"]
+CMD ["sh", "-c", "exec uvicorn app.api.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]

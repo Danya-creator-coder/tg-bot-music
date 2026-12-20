@@ -5,9 +5,12 @@ from pathlib import Path
 from typing import Annotated
 
 import httpx
+from aiogram import Bot
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.staticfiles import StaticFiles
 
+from app.api.webhook import PATH, SECRET_HEADER, TelegramWebhook
+from app.config import Settings
 from app.logging import setup_logging
 from app.providers.base import Provider, ProviderError, Track
 from app.providers.deezer import DeezerProvider
@@ -38,7 +41,17 @@ async def lifespan(app: FastAPI):
     async with httpx.AsyncClient(timeout=8) as client:
         app.state.provider = DeezerProvider(client)
         app.state.videos = YouTubeVideos(client, os.getenv("YOUTUBE_API_KEY", ""))
-        yield
+        app.state.webhook = None
+        public_url = os.getenv("WEBHOOK_BASE_URL") or os.getenv("RENDER_EXTERNAL_URL")
+        if public_url:
+            bot = Bot(Settings().bot_token.get_secret_value())
+            app.state.webhook = TelegramWebhook(bot, public_url)
+            await app.state.webhook.start()
+        try:
+            yield
+        finally:
+            if app.state.webhook:
+                await app.state.webhook.close()
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -62,6 +75,17 @@ async def security_headers(request: Request, call_next):
 @app.get("/healthz")
 async def healthz() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.post(PATH)
+async def telegram_webhook(request: Request) -> dict[str, bool]:
+    webhook = getattr(request.app.state, "webhook", None)
+    if webhook is None:
+        raise HTTPException(404)
+    if not webhook.is_authorized(request.headers.get(SECRET_HEADER, "")):
+        raise HTTPException(401)
+    await webhook.handle(await request.json())
+    return {"ok": True}
 
 
 @app.get("/api/search")
