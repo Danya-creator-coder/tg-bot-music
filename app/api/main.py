@@ -72,6 +72,7 @@ def get_videos(request: Request) -> YouTubeVideos:
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers.update(SECURITY_HEADERS)
+    response.headers["Cache-Control"] = "no-cache"
     return response
 
 

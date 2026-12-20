@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import logging
+import os
 
 from aiogram import Bot, Dispatcher
 from aiogram.types import BotCommand, MenuButtonWebApp, Update, WebAppInfo
@@ -18,8 +19,10 @@ class TelegramWebhook:
     def __init__(self, bot: Bot, base_url: str) -> None:
         self._bot = bot
         self._base_url = base_url.rstrip("/")
+        version = os.getenv("RENDER_GIT_COMMIT", "")[:7]
+        self._webapp_url = f"{self._base_url}/?v={version}" if version else self._base_url
         self._secret = hmac.new(bot.token.encode(), b"webhook", hashlib.sha256).hexdigest()
-        self._dispatcher = Dispatcher(webapp=WebAppUrl(self._base_url))
+        self._dispatcher = Dispatcher(webapp=WebAppUrl(self._webapp_url))
         self._dispatcher.include_router(create_router())
 
     async def start(self) -> None:
@@ -35,7 +38,7 @@ class TelegramWebhook:
             ]
         )
         await self._bot.set_chat_menu_button(
-            menu_button=MenuButtonWebApp(text="🎧 Поиск", web_app=WebAppInfo(url=self._base_url))
+            menu_button=MenuButtonWebApp(text="🎧 Поиск", web_app=WebAppInfo(url=self._webapp_url))
         )
         logger.info("Webhook is set for %s", self._base_url)
 

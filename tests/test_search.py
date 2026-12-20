@@ -55,3 +55,7 @@ def test_page_is_served_with_security_headers():
     response = client_with({"data": []}).get("/")
     assert "Content-Security-Policy" in response.headers
     assert "app.js" in response.text
+
+
+def test_page_is_always_revalidated():
+    assert client_with({"data": []}).get("/").headers["Cache-Control"] == "no-cache"
