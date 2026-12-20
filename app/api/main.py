@@ -14,6 +14,8 @@ from app.config import Settings
 from app.logging import setup_logging
 from app.providers.base import Provider, ProviderError, Track
 from app.providers.deezer import DeezerProvider
+from app.providers.fallback import FallbackProvider
+from app.providers.itunes import ITunesProvider
 from app.providers.youtube import YouTubeVideos
 
 WEBAPP_DIR = Path(__file__).resolve().parents[2] / "webapp"
@@ -23,7 +25,8 @@ SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; script-src 'self' https://telegram.org https://www.youtube.com; "
         "frame-src https://www.youtube.com; "
-        "img-src 'self' https://*.dzcdn.net; media-src https://*.dzcdn.net; "
+        "img-src 'self' https://*.dzcdn.net https://*.mzstatic.com; "
+        "media-src https://*.dzcdn.net https://*.itunes.apple.com; "
         "style-src 'self'; object-src 'none'; base-uri 'none'; "
         "frame-ancestors 'self' https://web.telegram.org"
     ),
@@ -39,7 +42,7 @@ async def lifespan(app: FastAPI):
     setup_logging(os.getenv("LOG_LEVEL", "INFO"))
     logging.getLogger("httpx").setLevel(logging.WARNING)
     async with httpx.AsyncClient(timeout=8) as client:
-        app.state.provider = DeezerProvider(client)
+        app.state.provider = FallbackProvider(DeezerProvider(client), ITunesProvider(client))
         app.state.videos = YouTubeVideos(client, os.getenv("YOUTUBE_API_KEY", ""))
         app.state.webhook = None
         public_url = os.getenv("WEBHOOK_BASE_URL") or os.getenv("RENDER_EXTERNAL_URL")

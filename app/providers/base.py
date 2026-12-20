@@ -21,3 +21,11 @@ class ProviderError(Exception):
 
 class Provider(Protocol):
     async def search(self, query: str, limit: int) -> list[Track]: ...
+
+
+def unique_tracks(tracks: list[Track], limit: int) -> list[Track]:
+    unique: dict[tuple[str, str], Track] = {}
+    for track in tracks:
+        title = track.title.casefold().split("(")[0].strip()
+        unique.setdefault((track.artist.casefold(), title), track)
+    return list(unique.values())[:limit]

@@ -1,6 +1,8 @@
 "use strict";
 
 const tg = window.Telegram?.WebApp;
+const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+if (!tg?.initData && !local) location.replace("https://t.me/NovaMusicTGBot");
 tg?.ready();
 tg?.expand();
 

@@ -1,13 +1,8 @@
 import httpx
 
-from app.providers.base import ProviderError, Track
+from app.providers.base import ProviderError, Track, unique_tracks
 
 API_URL = "https://api.deezer.com/search"
-
-
-def _key(track: Track) -> tuple[str, str]:
-    title = track.title.casefold().split("(")[0].strip()
-    return track.artist.casefold(), title
 
 
 class DeezerProvider:
@@ -20,15 +15,12 @@ class DeezerProvider:
             response.raise_for_status()
             payload = response.json()
             if "error" in payload:
-                raise ProviderError("Deezer returned an error")
+                raise ProviderError(f"Deezer: {payload['error']}")
             tracks = [self._parse(item) for item in payload["data"]]
         except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
-            raise ProviderError(type(error).__name__) from error
+            raise ProviderError(f"Deezer: {type(error).__name__}") from error
 
-        unique: dict[tuple[str, str], Track] = {}
-        for track in tracks:
-            unique.setdefault(_key(track), track)
-        return list(unique.values())[:limit]
+        return unique_tracks(tracks, limit)
 
     @staticmethod
     def _parse(item: dict) -> Track:
